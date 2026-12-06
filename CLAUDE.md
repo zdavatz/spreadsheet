@@ -25,7 +25,12 @@ bundle exec standardrb --fix
 bundle exec rake build
 ```
 
-There is no way to run a single test file independently — all tests are loaded via `test/suite.rb`. To run a subset, you can run `bundle exec ruby -Ilib test/<file>.rb` for files that don't depend on the suite loader.
+`test/suite.rb` recursively requires every `*.rb` under `test/` (and starts SimpleCov). Each test file also adds `lib/` to the load path itself, so a single file or test can be run directly:
+
+```bash
+bundle exec ruby test/excel/row.rb               # one file
+bundle exec ruby test/excel/row.rb -n test_date  # one test (Test::Unit name filter; also accepts /regex/)
+```
 
 ## Architecture
 
@@ -40,7 +45,7 @@ There is no way to run a single test file independently — all tests are loaded
 **Excel binary layer** (`lib/spreadsheet/excel/`):
 
 - `reader.rb` + `reader/biff8.rb` / `biff5.rb` — Binary XLS parser. Decodes opcodes, RK values, Shared String Table (SST), codepages.
-- `writer/workbook.rb` + `writer/worksheet.rb` + `writer/biff8.rb` — Binary XLS generator.
+- `writer/workbook.rb` + `writer/worksheet.rb` + `writer/biff8.rb` — Binary XLS generator (BIFF8 only; BIFF5 files can be read but are always written as BIFF8). `writer/n_worksheet.rb` is not required anywhere.
 - `internals/biff8.rb` / `biff5.rb` — Opcode constants and record definitions.
 - `Excel::Row` overrides `Row#[]` to convert Excel date serial numbers to Ruby `Date`/`DateTime`.
 
@@ -58,4 +63,8 @@ There is no way to run a single test file independently — all tests are loaded
 
 - **StandardRB** — configured via `.standard.yml` (ignores `bin/`, `pkg/`, `vendor/`). Run `bundle exec rake standard` to check.
 - Ruby 2.6+ minimum (uses `[x..]` syntax). Ruby 3.3.0 in `.ruby-version`.
-- CI tests against Ruby 2.6 through 3.4, JRuby, and ruby-head.
+- CI tests against Ruby 2.6 through 3.4, JRuby, and ruby-head (JRuby/head failures are non-blocking).
+
+## Releases
+
+Version lives in `lib/spreadsheet/version.rb`; changelog entries go at the top of `History.md` (`### X.Y.Z DD.MM.YYYY`, author, bullets). The gem packages only `bin/`, `lib/` and `*.txt`; the test files are not included.
