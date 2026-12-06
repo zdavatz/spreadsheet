@@ -1,3 +1,7 @@
+### 1.3.6 06.12.2026
+Author: David Corson-Knowles <david.corsonknowles@gusto.com>
+* Stop packaging test/ in the gem (PR #282)
+
 ### 1.3.5 21.04.2026
 Author: Elliot Crosby-McCullough <elliot@dexory.com>
 * Add a patch to handle badly formed XLS files (PR #281)
