@@ -1151,7 +1151,7 @@ module Spreadsheet
         fmt.font = @workbook.font((font_idx > 3) ? font_idx - 1 : font_idx)
         fmt.horizontal_align = NGILA_H_FX[xf_align & 0x07]
         fmt.text_wrap = xf_align & 0x08 > 0
-        fmt.vertical_align = NGILA_V_FX[xf_align & 0x70]
+        fmt.vertical_align = NGILA_V_FX[(xf_align & 0x70) >> 4]
         fmt.rotation = if xf_rotation == 255
           :stacked
         elsif xf_rotation > 90
@@ -1161,7 +1161,10 @@ module Spreadsheet
         end
         fmt.indent_level = xf_indent & 0x0f
         fmt.shrink = xf_indent & 0x10 > 0
-        fmt.text_direction = NOITCERID_TXET_FX[xf_indent & 0xc0]
+        # the text direction exists in BIFF8 only, BIFF5 has colours in this byte
+        if @workbook.biff_version >= 8
+          fmt.text_direction = NOITCERID_TXET_FX[(xf_indent & 0xc0) >> 6]
+        end
         fmt.left = XF_BORDER_LINE_STYLES[xf_borders & 0x0000000f]
         fmt.right = XF_BORDER_LINE_STYLES[(xf_borders & 0x000000f0) >> 4]
         fmt.top = XF_BORDER_LINE_STYLES[(xf_borders & 0x00000f00) >> 8]
