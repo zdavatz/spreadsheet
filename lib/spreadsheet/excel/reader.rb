@@ -710,6 +710,10 @@ module Spreadsheet
               #                 one Row-Block
               @pos = pos
               return cells
+            when @bof, :bof # ● BOF ➜ 6.8 - an embedded chart after the last Row-Block,
+              #                 the cells in there are the data points of the chart
+              @pos = pos
+              return cells
             when :dbcell   # ○  DBCELL Stream offsets to the cell records of each row
               return cells
             when :row      # ○○ Row Blocks ➜ 5.7
@@ -893,6 +897,10 @@ module Spreadsheet
             offset[1] = pos - offset[0]
           end
           case op
+          when @bof, :bof  # ●  BOF ➜ 6.8
+            # the first BOF belongs to the worksheet itself, any other one starts
+            # an embedded chart
+            skip_embedded_chart unless pos == worksheet.offset
           when :eof        # ●  EOF ➜ 6.36
             postread_worksheet worksheet
             return
@@ -1354,6 +1362,21 @@ module Spreadsheet
       end
 
       private
+
+      ##
+      # An embedded chart is a complete Substream (BOF to EOF) in the middle of the
+      # worksheet. Its records describe the chart, not the worksheet.
+      def skip_embedded_chart
+        depth = 1
+        while depth > 0 && (tuple = get_next_chunk)
+          case tuple[1]
+          when @bof, :bof
+            depth += 1
+          when :eof
+            depth -= 1
+          end
+        end
+      end
 
       def extend_internals version
         require "spreadsheet/excel/internals/biff%i" % version

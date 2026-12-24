@@ -41,6 +41,18 @@ module Spreadsheet
       FileUtils.rm_rf @var
     end
 
+    ##
+    # Insert _records_ (pairs of opcode and data) before the last record that starts
+    # with the opcode and size in _position_.
+    def insert_records path, name, position, records
+      data = records.map { |op, work| [op, work.size].pack("v2") + work }.join
+      Ole::Storage.open path, "rb+" do |ole|
+        stream = ole.file.read name
+        stream.insert stream.rindex(position.pack("v2")), data
+        ole.file.open(name, "wb") { |io| io.write stream }
+      end
+    end
+
     def test_copy__identical__file_paths
       path = File.join @data, "test_copy.xls"
       copy = File.join @data, "test_copy1.xls"
@@ -1309,6 +1321,36 @@ module Spreadsheet
       sheet = book.worksheet(0)
       sheet[0, 0] # trigger read_worksheet
       assert_equal [[2, 4, 1, 1], [3, 3, 2, 3]], sheet.merged_cells
+    end
+
+    def test_read_embedded_chart
+      path = File.join @var, "test_read_embedded_chart.xls"
+      book = Spreadsheet::Workbook.new
+      sheet = book.create_worksheet
+      5.times { |idx| sheet[idx, 0] = idx }
+      sheet[5, 0] = Link.new "https://example.com", "link"
+      sheet.merge_cells 0, 1, 2, 3
+      sheet.margins[:left] = 1.5
+      book.write path
+
+      # Add a chart where Excel stores it, between the cells and WINDOW2. The chart
+      # has its own margins and dimensions and a copy of its data points.
+      chart = [
+        [0x0809, [0x0600, 0x0020, 0, 0, 0, 0x0600].pack("v4V2")], # BOF
+        [0x0026, [0.25].pack("E")], # LEFTMARGIN
+        [0x0200, [0, 2, 0, 1, 0].pack("V2v3")], # DIMENSIONS
+        [0x0203, [0, 0, 0, 98].pack("v3E")], # NUMBER
+        [0x0203, [1, 0, 0, 99].pack("v3E")], # NUMBER
+        [0x000a, ""] # EOF
+      ]
+      insert_records path, "Workbook", [0x023e, 0x0012], chart
+
+      sheet = Spreadsheet.open(path).worksheet 0
+      assert_equal 1.5, sheet.margins[:left]
+      assert_equal [0, 6, 0, 1], sheet.dimensions
+      assert_equal [0, 1, 2, 3, 4, "link"], sheet.map { |row| row[0] }
+      assert_equal "https://example.com", sheet.row(5)[0].url
+      assert_equal [[0, 2, 1, 3]], sheet.merged_cells
     end
 
     def test_read_borders
