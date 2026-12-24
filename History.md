@@ -1,3 +1,7 @@
+### 1.3.7 24.12.2026
+Author: Claniel
+* Read vertical alignment and text direction of cells (PR #283)
+
 ### 1.3.6 06.12.2026
 Author: David Corson-Knowles <david.corsonknowles@gusto.com>
 * Stop packaging test/ in the gem (PR #282)

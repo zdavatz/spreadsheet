@@ -3,5 +3,5 @@
 module Spreadsheet
   ##
   # The version of Spreadsheet you are using.
-  VERSION = "1.3.6"
+  VERSION = "1.3.7"
 end
