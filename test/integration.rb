@@ -1344,6 +1344,36 @@ module Spreadsheet
       assert_equal :brown, format.top_color
     end
 
+    def test_read_alignment
+      vertical = [:top, :middle, :bottom, :justify, :distributed]
+      direction = [:context, :left_to_right, :right_to_left]
+      book = Spreadsheet::Workbook.new
+      path = File.join @var, "test_read_alignment.xls"
+      sheet = book.create_worksheet
+      vertical.each_with_index do |align, idx|
+        sheet[0, idx] = align.to_s
+        sheet.row(0).set_format idx, Format.new(vertical_align: align)
+      end
+      direction.each_with_index do |dir, idx|
+        sheet[1, idx] = dir.to_s
+        sheet.row(1).set_format idx, Format.new(text_direction: dir)
+      end
+      book.write path
+
+      book = Spreadsheet.open path
+      sheet = book.worksheet 0
+      assert_equal vertical, sheet.row(0).formats.map(&:vertical_align)
+      assert_equal direction, sheet.row(1).formats.map(&:text_direction)
+
+      # the alignment has to survive a change to an existing file
+      sheet[2, 0] = "changed"
+      changed = File.join @var, "test_read_alignment_changed.xls"
+      book.write changed
+      sheet = Spreadsheet.open(changed).worksheet 0
+      assert_equal vertical, sheet.row(0).formats.map(&:vertical_align)
+      assert_equal direction, sheet.row(1).formats.map(&:text_direction)
+    end
+
     def test_adding_data_to_existing_file
       path = File.join @data, "test_adding_data_to_existing_file.xls"
       book = Spreadsheet.open path
