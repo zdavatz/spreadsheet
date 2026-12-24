@@ -1,3 +1,8 @@
+### 1.3.8 24.12.2026
+Author: Claniel
+* Read worksheets with embedded charts correctly (PR #284)
+* Read notes in Excel 5 and 95 files (PR #284)
+
 ### 1.3.7 24.12.2026
 Author: Claniel
 * Read vertical alignment and text direction of cells (PR #283)
