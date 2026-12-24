@@ -17,6 +17,25 @@ module Spreadsheet
           work[count_length, length]
         end
 
+        ##
+        # Read a note. The text is in the record itself, there is no author.
+        def read_note worksheet, work, pos, len
+          # Offset  Size  Contents
+          #      0     2  Index to row, always 0xffff in the second and any later part
+          #               of a long text
+          #      2     2  Index to column
+          #      4     2  Size of the whole text, or of this part of a long text
+          #      6  var.  Character array (8-bit characters), up to 2048 characters
+          row, col, _ = work.unpack "v3"
+          text = client work[6..], @workbook.encoding
+          if row == 0xffff
+            @note_text&.concat text
+          else
+            @note_text = text
+            worksheet.add_note row, col, @note_text
+          end
+        end
+
         def read_range_address_list work, len
           # Cell range address, BIFF2-BIFF5:
           # Offset  Size  Contents

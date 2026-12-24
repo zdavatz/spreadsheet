@@ -1447,6 +1447,22 @@ module Spreadsheet
         book.worksheet(0).notes[[0, 2]])
     end
 
+    def test_comment_biff5
+      path = File.join @var, "test_comment_biff5.xls"
+      FileUtils.cp File.join(@data, "test_version_excel95.xls"), path
+      # Excel 5 and 95 keep the text in the NOTE record, up to 2048 characters.
+      # The rest of a longer text is in more NOTE records with the row 0xffff.
+      insert_records path, "Book", [0x023e, 0x000a], [
+        [0x001c, [0, 1, 10].pack("v3") + "short note"],
+        [0x001c, [3, 0, 3000].pack("v3") + "a" * 2048],
+        [0x001c, [0xffff, 0, 952].pack("v3") + "b" * 952]
+      ]
+      sheet = Spreadsheet.open(path).worksheets.last
+      sheet.ensure_rows_read
+      assert_equal({[0, 1] => "short note", [3, 0] => "a" * 2048 + "b" * 952},
+        sheet.notes)
+    end
+
     def test_read_pagesetup
       path = File.join @data, "test_pagesetup.xls"
       book = Spreadsheet.open path
