@@ -21,6 +21,29 @@ module Spreadsheet
       assert_equal 4, row.formatted.size
     end
 
+    def test_array_methods_update_worksheet
+      changes = {
+        :<< => ->(row) { row << 3 },
+        :append => ->(row) { row.append 3 },
+        :collect! => ->(row) { row.collect!(&:to_s) },
+        :compact! => ->(row) { row.compact! },
+        :delete_at => ->(row) { row.delete_at 0 },
+        :filter! => ->(row) { row.filter! { |cell| cell } },
+        :flatten! => ->(row) { row.flatten! },
+        :keep_if => ->(row) { row.keep_if { |cell| cell } },
+        :prepend => ->(row) { row.prepend 3 },
+        :rotate! => ->(row) { row.rotate! },
+        :select! => ->(row) { row.select! { |cell| cell } },
+        :sort_by! => ->(row) { row.sort_by!(&:to_i) }
+      }
+      changes.each do |name, change|
+        worksheet = Worksheet.new
+        row = Row.new worksheet, 0, [2, nil, 1]
+        change.call row
+        assert_same row, worksheet.rows[0], "#{name} did not update the worksheet"
+      end
+    end
+
     def test_concat
       row = Row.new @worksheet, 0, [nil, 1, nil]
       assert_equal [nil, 1, nil], row

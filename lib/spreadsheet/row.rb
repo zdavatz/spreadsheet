@@ -54,9 +54,10 @@ module Spreadsheet
     attr_accessor :idx, :height, :worksheet
     boolean :hidden, :collapsed
     enum :outline_level, 0, Integer
-    updater :[]=, :clear, :concat, :delete, :delete_if, :fill, :insert, :map!,
-      :pop, :push, :reject!, :replace, :reverse!, :shift, :slice!,
-      :sort!, :uniq!, :unshift
+    updater :[]=, :<<, :append, :clear, :collect!, :compact!, :concat, :delete,
+      :delete_at, :delete_if, :fill, :filter!, :flatten!, :insert, :keep_if,
+      :map!, :pop, :prepend, :push, :reject!, :replace, :reverse!, :rotate!,
+      :select!, :shift, :slice!, :sort!, :sort_by!, :uniq!, :unshift
     format_updater :collapsed, :height, :hidden, :outline_level
     def initialize worksheet, idx, cells = []
       @default_format = nil
