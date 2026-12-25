@@ -1,3 +1,9 @@
+### 1.3.9 25.12.2026
+Authors: Vikash Agarwal, Arda Zeybek
+* Save rows changed with <<, append, delete_at and other in-place Array methods (PR #285)
+* Recognize time formats with fractions of a second, e.g. mm:ss.0 (PR #286).
+  Note: cells with such formats are now read as DateTime (with milliseconds) instead of Float.
+
 ### 1.3.8 24.12.2026
 Author: Claniel
 * Read worksheets with embedded charts correctly (PR #284)
