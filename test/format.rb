@@ -95,6 +95,26 @@ module Spreadsheet
       assert_equal false, @format.time?
     end
 
+    def test_literal_text_in_number_format
+      ["\"Yes\";\"Yes\";\"No\"", "General \"days\"", "General\\ \\h", "General_h",
+        "[Magenta]General", "[White]General", "[$SAR] General"].each do |number_format|
+        @format.number_format = number_format
+        assert_equal false, @format.date?, number_format
+        assert_equal false, @format.time?, number_format
+        assert_equal false, @format.datetime?, number_format
+        assert_equal false, @format.date_or_time?, number_format
+      end
+      ["\"No. 10\" h:mm", "[<10]h:mm;[h]:mm", "[$-409][Red]h:mm", "[hh]", "[ss]"].each do |number_format|
+        @format.number_format = number_format
+        assert_equal true, @format.date_or_time?, number_format
+        assert_equal false, @format.number?, number_format
+      end
+      @format.number_format = "\"10\" yyyy"
+      assert_equal true, @format.date?
+      @format.number_format = "0 \"days\""
+      assert_equal true, @format.number?
+    end
+
     def test_borders?
       assert_equal [:none, :none, :none, :none], @format.border
       @format.border = :thick
