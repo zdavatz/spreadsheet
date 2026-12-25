@@ -61,16 +61,18 @@ module Spreadsheet
         Date.new datetime.year, datetime.month, datetime.day
       end
 
-      def set_datetime data # :nodoc:
+      def set_datetime data, milliseconds: false # :nodoc:
         return data if data.is_a?(DateTime)
         base = @worksheet.date_base
         date = base + data.to_f
         hour = (data.to_f % 1) * 24
         min = (hour % 1) * 60
-        sec = ((min % 1) * 60).round
+        sec = (min % 1) * 60
+        # Excel does not show more than three decimals
+        sec = milliseconds ? Rational((sec * 1000).round, 1000) : sec.round
         min = min.floor
         hour = hour.floor
-        if sec > 59
+        if sec >= 60
           sec = 0
           min += 1
         end
@@ -94,7 +96,7 @@ module Spreadsheet
           res = link
         elsif data.is_a?(Numeric) && (fmt = format(idx))
           res = if fmt.datetime? || fmt.time?
-            set_datetime data
+            set_datetime data, milliseconds: fmt.fractional_seconds?
           elsif fmt.date?
             set_date data
           end

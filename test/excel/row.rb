@@ -33,6 +33,16 @@ module Spreadsheet
         assert_equal d1, d2
       end
 
+      def test_datetime_with_fractional_seconds
+        row = Row.new @worksheet, 0, [40010.5 + 12.345 / 86400, 40010 + 59.9999 / 86400]
+        2.times { |idx| row.set_format(idx, Format.new(number_format: "mm:ss.000")) }
+        assert_equal DateTime.new(2009, 7, 16, 12, 0, Rational(12345, 1000)), row[0]
+        assert_equal DateTime.new(2009, 7, 16, 0, 1), row[1]
+
+        row.set_format(0, Format.new(number_format: "hh:mm:ss"))
+        assert_equal DateTime.new(2009, 7, 16, 12, 0, 12), row[0]
+      end
+
       def test_datetime_overflow
         row = Row.new @worksheet, 0, [nil, 40010.6666666666]
         d1 = DateTime.new(2009, 0o7, 16, 16)

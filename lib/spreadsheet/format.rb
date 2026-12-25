@@ -106,7 +106,8 @@ module Spreadsheet
         datetime: Regexp.new(client("([YMD].*[HS])|([HS].*[YMD])", "UTF-8")),
         time: Regexp.new(client("[hms]", "UTF-8")),
         number: Regexp.new(client("([#]|0+)", "UTF-8")),
-        locale: Regexp.new(client(/\A\[\$-\S+\]/.to_s, "UTF-8"))
+        locale: Regexp.new(client(/\A\[\$-\S+\]/.to_s, "UTF-8")),
+        fraction: Regexp.new(client("(?<=ss|s\\])\\.0+", "UTF-8"))
       }
 
       # Temp code to prevent merged formats in non-merged cells.
@@ -217,6 +218,12 @@ module Spreadsheet
     end
 
     ##
+    # Is the cell formatted as a Time with fractions of a second, e.g. "mm:ss.0"?
+    def fractional_seconds?
+      time? && @regexes[:fraction].match?(@number_format.to_s)
+    end
+
+    ##
     # Is the cell formatted as a number?
     def number?
       matches_format?(:number)
@@ -228,6 +235,8 @@ module Spreadsheet
       # Excel number formats may optionally include a locale identifier like this:
       #   [$-409]
       format = @number_format.to_s.sub(@regexes[:locale], "")
+      # The zeros in "mm:ss.000" are fractions of a second, not a number.
+      format = format.sub(@regexes[:fraction], "")
       !!@regexes[name].match(format)
     end
   end
