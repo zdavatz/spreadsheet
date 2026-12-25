@@ -30,6 +30,19 @@ module Spreadsheet
       assert_equal true, @format.date?
     end
 
+    def test_fractional_seconds?
+      ["mm:ss.0", "hh:mm:ss.000", "[ss].00", "[$-409]mm:ss.0"].each do |number_format|
+        @format.number_format = number_format
+        assert_equal true, @format.fractional_seconds?, number_format
+        assert_equal false, @format.number?, number_format
+        assert_equal true, @format.date_or_time?, number_format
+      end
+      ["mm:ss", "YMD", "0.0", "Rs.0", "\"ss.0\"0.0"].each do |number_format|
+        @format.number_format = number_format
+        assert_equal false, @format.fractional_seconds?, number_format
+      end
+    end
+
     def test_date_or_time?
       assert_equal false, @format.date_or_time?
       @format.number_format = "hms"
