@@ -1431,6 +1431,46 @@ module Spreadsheet
       temp_file.unlink
     end
 
+    ##
+    # Changes the rows of an opened file, which start in the second line of the sheet,
+    # and checks them in memory and after writing.
+    def assert_rows_after expected
+      path = File.join @var, "test_rows.xls"
+      book = Spreadsheet::Workbook.new
+      sheet = book.create_worksheet
+      sheet.insert_row 1, ["a", 1]
+      sheet.insert_row 2, ["b", 2]
+      sheet.insert_row 3, ["c", 3]
+      book.write path
+
+      book = Spreadsheet.open path
+      sheet = book.worksheet 0
+      yield sheet
+      assert_equal expected, sheet.map(&:to_a)
+      assert_equal expected.size, sheet.row_count
+
+      copy = File.join @var, "test_rows_changed.xls"
+      book.write copy
+      assert_equal expected, Spreadsheet.open(copy).worksheet(0).map(&:to_a)
+    end
+
+    def test_delete_row_of_existing_file
+      assert_rows_after([["b", 2], ["c", 3]]) do |sheet|
+        assert_equal ["a", 1], sheet.delete_row(1)
+      end
+      assert_rows_after([["a", 1], ["b", 2]]) { |sheet| sheet.delete_row 3 }
+    end
+
+    def test_insert_row_into_existing_file
+      assert_rows_after([["a", 1], ["new"], ["b", 2], ["c", 3]]) { |sheet| sheet.insert_row 2, ["new"] }
+      assert_rows_after([["a", 1], ["b", 2], ["c", 3], ["new"]]) { |sheet| sheet << ["new"] }
+    end
+
+    def test_update_row_of_existing_file
+      assert_rows_after([["a", 1], ["new", 2], ["c", 3]]) { |sheet| sheet.update_row 2, "new" }
+      assert_rows_after([["a", 1], ["new", nil], ["c", 3]]) { |sheet| sheet.replace_row 2, "new" }
+    end
+
     def test_comment
       path = File.join @data, "test_comment.xls"
       book = Spreadsheet.open path
