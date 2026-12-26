@@ -1642,6 +1642,20 @@ module Spreadsheet
       end
     end
 
+    def test_rotation
+      path = File.join @var, "test_rotation.xls"
+      book = Spreadsheet::Workbook.new
+      row = book.create_worksheet.row 0
+      [45, -45, -90].each_with_index do |rotation, idx|
+        row.push "text"
+        row.set_format idx, Spreadsheet::Format.new(rotation: rotation)
+      end
+      book.write path
+
+      row = Spreadsheet.open(path).worksheet(0).row(0)
+      assert_equal [45, -45, -90], row.formats.map(&:rotation)
+    end
+
     private
 
     # Validates the workbook's SST
