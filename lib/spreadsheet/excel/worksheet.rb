@@ -50,6 +50,11 @@ module Spreadsheet
         super
       end
 
+      def delete_row idx
+        load_rows
+        super
+      end
+
       def each *args
         ensure_rows_read
         super
@@ -60,6 +65,26 @@ module Spreadsheet
         @dimensions = nil
         @row_addresses = []
         @reader&.read_worksheet self, @offset
+      end
+
+      def insert_row idx, cells = []
+        load_rows
+        super
+      end
+
+      def << cells = []
+        load_rows
+        super
+      end
+
+      def replace_row idx, *cells
+        @rows[idx] = row idx
+        super
+      end
+
+      def update_row idx, *cells
+        @rows[idx] = row idx
+        super
       end
 
       def row idx
@@ -101,6 +126,18 @@ module Spreadsheet
       end
 
       private
+
+      ##
+      # Reads all Rows and forgets their addresses in the file, so that they can be
+      # renumbered.
+      def load_rows
+        ensure_rows_read
+        @row_addresses.each_with_index do |addr, idx|
+          @rows[idx] = row(idx) if addr
+        end
+        @row_addresses.clear
+        @workbook.changes.store self, true
+      end
 
       ## premature optimization?
       def have_set_dimensions value, pos, len

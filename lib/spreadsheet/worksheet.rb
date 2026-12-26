@@ -114,6 +114,7 @@ module Spreadsheet
     # Delete the Row at _idx_ (0-based) from this Worksheet.
     def delete_row idx
       res = @rows.delete_at idx
+      @dimensions = nil
       updated_from idx
       res
     end
