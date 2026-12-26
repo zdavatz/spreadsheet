@@ -106,7 +106,9 @@ module Spreadsheet
         datetime: Regexp.new(client("([YMD].*[HS])|([HS].*[YMD])", "UTF-8")),
         time: Regexp.new(client("[hms]", "UTF-8")),
         number: Regexp.new(client("([#]|0+)", "UTF-8")),
-        locale: Regexp.new(client(/\A\[\$-\S+\]/.to_s, "UTF-8")),
+        # Text that is shown as it is: "text", \x, _x, *x and sections in brackets
+        # like a color, a condition or a locale, but not elapsed time like [h].
+        literal: Regexp.new(client('"[^"]*"|[\\\\_*].|\[(?!(?:h+|m+|s+)\])[^\]]*\]', "UTF-8"), Regexp::IGNORECASE),
         fraction: Regexp.new(client("(?<=ss|s\\])\\.0+", "UTF-8"))
       }
 
@@ -220,7 +222,7 @@ module Spreadsheet
     ##
     # Is the cell formatted as a Time with fractions of a second, e.g. "mm:ss.0"?
     def fractional_seconds?
-      time? && @regexes[:fraction].match?(@number_format.to_s)
+      time? && @regexes[:fraction].match?(number_format_code)
     end
 
     ##
@@ -232,12 +234,17 @@ module Spreadsheet
     ##
     # Does the cell match a particular preset format?
     def matches_format?(name)
-      # Excel number formats may optionally include a locale identifier like this:
-      #   [$-409]
-      format = @number_format.to_s.sub(@regexes[:locale], "")
       # The zeros in "mm:ss.000" are fractions of a second, not a number.
-      format = format.sub(@regexes[:fraction], "")
+      format = number_format_code.sub(@regexes[:fraction], "")
       !!@regexes[name].match(format)
+    end
+
+    private
+
+    ##
+    # The number format without the text that is shown as it is.
+    def number_format_code
+      @number_format.to_s.gsub(@regexes[:literal], "")
     end
   end
 end
