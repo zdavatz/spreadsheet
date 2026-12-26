@@ -1,3 +1,11 @@
+### 1.3.10 26.12.2026
+Authors: Vikash Agarwal, Arda Zeybek
+* Insert, append and delete rows correctly in a workbook opened from a file;
+  delete_row now updates row_count (PR #287, see also #139)
+* Ignore quoted text, escaped characters, colours and locales when checking
+  whether a number format is a date (PR #288). Numbers with formats like
+  "Yes";"Yes";"No" or General "days" are no longer read as dates.
+
 ### 1.3.9 25.12.2026
 Authors: Vikash Agarwal, Arda Zeybek
 * Save rows changed with <<, append, delete_at and other in-place Array methods (PR #285)
