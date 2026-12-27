@@ -74,11 +74,9 @@ Using [RubyGems](http://www.rubygems.org):
 If you don't like [RubyGems](http://www.rubygems.org), let me know which
 installation solution you prefer and I'll include it in the future.
 
-Tu build the gem you can do:
+To build the gem:
 
-* `gem build spreadsheet`
-
-The gem package is built in pkg directory.
+* `bundle exec rake build` (the gem package is written to the `pkg` directory)
 
 ## Testing
 

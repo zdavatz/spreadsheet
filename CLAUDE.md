@@ -55,7 +55,7 @@ bundle exec ruby test/excel/row.rb -n test_date  # one test (Test::Unit name fil
 
 - Framework: **Test::Unit** (not RSpec)
 - Test files in `test/` mirror the lib structure
-- `test/integration.rb` is the main integration test suite (~1500 lines)
+- `test/integration.rb` is the main integration test suite (~1700 lines)
 - Test data (sample XLS files) in `test/data/`
 - SimpleCov enabled for coverage (requires >= 0.22 for Ruby 3.3+ compatibility)
 
@@ -63,8 +63,10 @@ bundle exec ruby test/excel/row.rb -n test_date  # one test (Test::Unit name fil
 
 - **StandardRB** — configured via `.standard.yml` (ignores `bin/`, `pkg/`, `vendor/`). Run `bundle exec rake standard` to check.
 - Ruby 2.6+ minimum (uses `[x..]` syntax). Ruby 3.3.0 in `.ruby-version`.
-- CI tests against Ruby 2.6 through 3.4, JRuby, and ruby-head (JRuby/head failures are non-blocking).
+- CI tests against Ruby 2.6 through 3.4, JRuby, and ruby-head (JRuby/head failures are non-blocking). CI does **not** run StandardRB, so run `bundle exec rake standard` locally before committing or releasing.
 
 ## Releases
 
-Version lives in `lib/spreadsheet/version.rb`; changelog entries go at the top of `History.md` (`### X.Y.Z DD.MM.YYYY`, author, bullets). The gem packages only `bin/`, `lib/` and `*.txt`; the test files are not included.
+Version lives in `lib/spreadsheet/version.rb`; changelog entries go at the top of `History.md` (`### X.Y.Z DD.MM.YYYY`, author, bullets; note user-visible behaviour changes). The gem packages only `bin/`, `lib/` and `*.txt`; the test files are not included.
+
+Release steps: tests and StandardRB pass → bump version + `History.md` → commit `Bump version to X.Y.Z` → tag `vX.Y.Z` → push commit and tag to GitHub (zdavatz/spreadsheet) → `gem build spreadsheet.gemspec` → `gem push spreadsheet-X.Y.Z.gem --otp <code>`. The RubyGems account has MFA, so every push needs a fresh one-time code from the maintainer. The tag must point at exactly the code that was pushed to RubyGems.
