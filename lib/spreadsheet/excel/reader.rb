@@ -327,7 +327,7 @@ module Spreadsheet
         font = Font.new name
         size, opts, color, font.weight, escapement, underline,
           family, encoding = work.unpack binfmt(:font)
-        font.size = size / TWIPS
+        font.size = points size
         font.italic = opts & 0x0002
         font.strikeout = opts & 0x0008
         font.outline = opts & 0x0010
@@ -1314,7 +1314,7 @@ module Spreadsheet
           hidden: (flags & 0x0000020) > 0
         }
         if (flags & 0x00000040) > 0
-          attrs.store :height, height / TWIPS
+          attrs.store :height, points(height)
         end
         if (flags & 0x00000080) > 0
           xf = (flags & 0x0fff0000) >> 16
@@ -1362,6 +1362,12 @@ module Spreadsheet
       end
 
       private
+
+      ##
+      # Converts _twips_ (1/20 of a point) to points: 200 => 10, 210 => 10.5
+      def points twips
+        (twips % TWIPS == 0) ? twips / TWIPS : twips.fdiv(TWIPS)
+      end
 
       ##
       # An embedded chart is a complete Substream (BOF to EOF) in the middle of the
