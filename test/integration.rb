@@ -8,6 +8,7 @@ $: << File.expand_path("../lib", File.dirname(__FILE__))
 require "test/unit"
 require "spreadsheet"
 require "fileutils"
+require "stringio"
 
 module Spreadsheet
   class TestIntegration < Test::Unit::TestCase
@@ -1654,6 +1655,26 @@ module Spreadsheet
 
       row = Spreadsheet.open(path).worksheet(0).row(0)
       assert_equal [45, -45, -90], row.formats.map(&:rotation)
+    end
+
+    def test_rotation_out_of_range
+      path = File.join @var, "test_rotation_out_of_range.xls"
+      book = Spreadsheet::Workbook.new
+      row = book.create_worksheet.row 0
+      [120, -100].each_with_index do |rotation, idx|
+        row.push "text"
+        row.set_format idx, Spreadsheet::Format.new(rotation: rotation)
+      end
+      stderr, $stderr = $stderr, StringIO.new
+      begin
+        book.write path
+        assert_match(/rotation outside -90..90/, $stderr.string)
+      ensure
+        $stderr = stderr
+      end
+
+      row = Spreadsheet.open(path).worksheet(0).row(0)
+      assert_equal [0, 0], row.formats.map(&:rotation)
     end
 
     private
