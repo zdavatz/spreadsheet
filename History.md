@@ -1,3 +1,9 @@
+### 1.3.11 27.12.2026
+Author: Vikash Agarwal
+* Write negative rotations correctly; Format#rotation now returns e.g. -45
+  instead of 315 (PR #289)
+* Warn and write 0 for rotations outside -90..90 instead of writing them as is
+
 ### 1.3.10 26.12.2026
 Authors: Vikash Agarwal, Arda Zeybek
 * Insert, append and delete rows correctly in a workbook opened from a file;
