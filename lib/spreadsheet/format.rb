@@ -183,7 +183,7 @@ module Spreadsheet
         @rotation = 0
       elsif rot.is_a?(Integer)
         @rotation_stacked = false
-        @rotation = rot % 360
+        @rotation = rot.remainder 360
       else
         raise TypeError, "rotation value must be an Integer or the String 'stacked'"
       end
