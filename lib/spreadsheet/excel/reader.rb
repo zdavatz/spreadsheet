@@ -1151,9 +1151,11 @@ module Spreadsheet
         #                13-7  0x3f80      Colour index (➜ 6.70)
         #                                  for pattern background
         fmt = Format.new
-        font_idx, numfmt, _, xf_align, xf_rotation, xf_indent, _,
+        font_idx, numfmt, xf_type, xf_align, xf_rotation, xf_indent, _,
           xf_borders, xf_brdcolors, xf_pattern = work.unpack binfmt(:xf)
         fmt.number_format = @formats[numfmt]
+        fmt.locked = xf_type & 0x0001 > 0
+        fmt.hidden = xf_type & 0x0002 > 0
         ## this appears to be undocumented: the first 4 fonts seem to be accessed
         #  with a 0-based index, but all subsequent font indices are 1-based.
         fmt.font = @workbook.font((font_idx > 3) ? font_idx - 1 : font_idx)
