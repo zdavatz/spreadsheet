@@ -4,6 +4,7 @@
 $: << File.expand_path("../../../lib", File.dirname(__FILE__))
 
 require "test/unit"
+require "tmpdir"
 require "spreadsheet"
 
 module Spreadsheet
@@ -15,6 +16,43 @@ module Spreadsheet
           assert_instance_of Excel::Workbook, @book
           assert_equal @book.worksheets.size, 0
           @workbook_writer = Excel::Writer::Workbook.new @book
+        end
+
+        def test_last_xls_cell
+          sheet = @book.create_worksheet
+          sheet[65_535, 255] = "last"
+          io = StringIO.new
+          @book.write io
+          io.rewind
+          assert_equal "last", Spreadsheet.open(io).worksheet(0)[65_535, 255]
+        end
+
+        def test_row_beyond_xls_limit
+          @book.create_worksheet(name: "Long")[0, 0] = "first"
+          original = StringIO.new
+          @book.write original
+          original.rewind
+          book = Spreadsheet.open(original)
+          book.worksheet(0)[65_536, 0] = "overflow"
+
+          io = StringIO.new
+          error = assert_raise(RangeError) { book.write io }
+          assert_match(/Long.*65,536 rows/, error.message)
+          assert_empty io.string
+        end
+
+        def test_column_beyond_xls_limit_preserves_existing_file
+          @book.create_worksheet[0, 0] = "first sheet"
+          sheet = @book.create_worksheet name: "Wide"
+          sheet[0, 256] = "overflow"
+
+          Dir.mktmpdir do |dir|
+            path = File.join(dir, "report.xls")
+            File.binwrite path, "previous export"
+            error = assert_raise(RangeError) { @book.write path }
+            assert_match(/Wide.*256 columns/, error.message)
+            assert_equal "previous export", File.binread(path)
+          end
         end
 
         def test_sanitize_worksheets

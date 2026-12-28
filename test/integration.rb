@@ -61,6 +61,7 @@ module Spreadsheet
       assert_instance_of Excel::Workbook, book
       book.write copy
       assert_equal File.read(path), File.read(copy)
+      assert_nil book.worksheet(0).row_addresses
     ensure
       File.delete copy if File.exist? copy
     end
