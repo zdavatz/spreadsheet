@@ -20,7 +20,7 @@ module Spreadsheet
       include Spreadsheet::Excel::Internals
 
       ROW_BLOCK_OPS = {
-        blank: true, boolerr: true, dbcell: true, formula: true,
+        blank: true, boolerr: true, formula: true,
         label: true, labelsst: true, mulblank: true, mulrk: true,
         number: true, rk: true, rstring: true
       }

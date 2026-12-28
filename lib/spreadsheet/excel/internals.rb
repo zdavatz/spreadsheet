@@ -278,7 +278,7 @@ module Spreadsheet
         colinfo: 0x007d, # ○○ COLINFO ➜ 6.18
         continue: 0x003c, # ○  CONTINUE ➜ 6.22
         datemode: 0x0022, # ○  DATEMODE ➜ 6.25
-        dbcell: 0x0a0b, # ○  DBCELL
+        dbcell: 0x00d7, # ○  DBCELL ➜ 6.26
         dimensions: 0x0200, # ●  DIMENSIONS ➜ 6.31
         eof: 0x000a, # ●  EOF ➜ 6.36
         font: 0x0031, # ●● FONT ➜ 6.43

@@ -1221,6 +1221,20 @@ module Spreadsheet
       end
     end
 
+    def test_empty_row_block_stops_at_dbcell
+      path = File.join @data, "test_compact_many_rows.xls"
+      File.open(path, "rb") do |io|
+        reader = Excel::Reader.new
+        sheet = reader.read(io).worksheet(0)
+
+        # Rows 800 to 831 have ROW records but no cell records.
+        assert_empty sheet.row(800)
+        _, op, _, data = reader.get_next_chunk
+        assert_equal :row, op
+        assert_equal 832, data.unpack1("v")
+      end
+    end
+
     def test_missing_row_op
       path = File.join @data, "test_missing_row.xls"
       book = Spreadsheet.open path
@@ -1359,6 +1373,8 @@ module Spreadsheet
       book = Spreadsheet.open path
       assert_instance_of Excel::Workbook, book
       sheet = book.worksheet 0
+      # The DBCELL offset (50) is not a row number.
+      assert_equal 2, sheet.row_count
       format = sheet.row(0).format 0
       assert_equal :none, format.left
       assert_equal :thin, format.top
