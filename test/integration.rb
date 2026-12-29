@@ -1677,6 +1677,24 @@ module Spreadsheet
       assert_equal [0, 0], row.formats.map(&:rotation)
     end
 
+    def test_fractions_of_a_point
+      path = File.join @var, "test_fractions_of_a_point.xls"
+      book = Spreadsheet::Workbook.new
+      sheet = book.create_worksheet
+      [[12.75, 10.5], [15, 12]].each_with_index do |(height, size), idx|
+        row = sheet.row idx
+        row.push "text"
+        row.height = height
+        row.set_format 0, Spreadsheet::Format.new(size: size)
+      end
+      book.write path
+
+      rows = Spreadsheet.open(path).worksheet(0).rows
+      assert_equal [12.75, 15], rows.map(&:height)
+      assert_equal [10.5, 12], rows.map { |row| row.format(0).font.size }
+      assert_kind_of Integer, rows.last.height
+    end
+
     private
 
     # Validates the workbook's SST
