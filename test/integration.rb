@@ -1295,6 +1295,46 @@ module Spreadsheet
       assert_equal Spreadsheet::Excel::Password.password_hash("testing"), sheet.password_hash
     end
 
+    def test_read_cell_protection
+      path = File.join @data, "test_merged_and_protected.xls"
+      book = Spreadsheet.open path
+      sheet = book.worksheet(0)
+      assert sheet.row(0).format(0).locked?, "Expected cell A1 to be locked"
+      assert !sheet.row(3).format(0).locked?, "Expected cell A4 to be unlocked"
+      assert !sheet.row(0).format(0).hidden?
+    end
+
+    def test_write_cell_protection
+      path = File.join @var, "test_cell_protection.xls"
+      book = Spreadsheet::Workbook.new
+      sheet = book.create_worksheet
+      sheet.protect!
+      sheet.row(0).concat ["locked", "hidden", "open"]
+      sheet.row(0).set_format 0, Spreadsheet::Format.new(locked: true)
+      sheet.row(0).set_format 1, Spreadsheet::Format.new(locked: true, hidden: true)
+      sheet.row(0).set_format 2, Spreadsheet::Format.new
+      book.write path
+
+      read_back = Spreadsheet.open path
+      row = read_back.worksheet(0).row(0)
+      assert_equal [true, true, false], (0..2).map { |idx| row.format(idx).locked? }
+      assert_equal [false, true, false], (0..2).map { |idx| row.format(idx).hidden? }
+    end
+
+    def test_changed_file_keeps_cell_protection
+      path = File.join @data, "test_merged_and_protected.xls"
+      copy = File.join @var, "test_changed_protected.xls"
+      book = Spreadsheet.open path
+      book.worksheet(0).row(1)[0] = "changed"
+      book.write copy
+
+      sheet = Spreadsheet.open(copy).worksheet(0)
+      assert_equal "changed", sheet[1, 0]
+      assert sheet.row(0).format(0).locked?, "Expected cell A1 to stay locked"
+      assert sheet.row(1).format(0).locked?, "Expected cell A2 to stay locked"
+      assert !sheet.row(3).format(0).locked?, "Expected cell A4 to stay unlocked"
+    end
+
     def test_write_protected_sheet
       path = File.join @var, "test_protected.xls"
       book = Spreadsheet::Workbook.new
