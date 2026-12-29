@@ -1,3 +1,14 @@
+### 1.3.12 29.12.2026
+Authors: Vikash Agarwal, Suzukasan, Amal Saidov
+* Read fractions of font sizes and row heights, e.g. 10.5 and 12.75; such
+  values are now a Float, whole numbers stay an Integer (PR #290)
+* Recognize DBCELL (0x00D7): reading rows of large sheets is much faster (PR #291, fixes #258)
+* Raise RangeError when writing a sheet with more than 65,536 rows or 256
+  columns, before the destination is opened; before, rows past 65,535 wrapped
+  around and overwrote earlier rows (PR #291, fixes #265, #268)
+* Read the locked and hidden flags of cells, so they are kept when an opened
+  file is saved (PR #292)
+
 ### 1.3.11 27.12.2026
 Author: Vikash Agarwal
 * Write negative rotations correctly; Format#rotation now returns e.g. -45
