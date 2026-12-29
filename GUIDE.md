@@ -138,6 +138,18 @@ And finally, write the Excel File:
 book.write '/path/to/output/excel-file.xls'
 ```
 
+An XLS worksheet can hold 65,536 rows and 256 columns. The last cell is
+`sheet[65_535, 255]` (IV65536). If a cell falls outside these limits,
+`book.write` raises `RangeError` before opening the destination file.
+For a larger export, split the rows across worksheets before calling `book.write`.
+
+```ruby
+rows.each_slice(65_536).with_index(1) do |part, index|
+  sheet = book.create_worksheet name: "Part #{index}"
+  part.each { |row| sheet << row }
+end
+```
+
 ## Modifying an existing Document
 
 Spreadsheet has some limited support for modifying an existing Document. This

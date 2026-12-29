@@ -584,6 +584,23 @@ module Spreadsheet
           write_op writer, 0x003d, data.pack("v*")
         end
 
+        def write workbook
+          # Check bounds before Writer#write opens and truncates the destination.
+          workbook.worksheets.each do |sheet|
+            # Leave unmodified sheets in an existing workbook lazily loaded.
+            next if sheet.is_a?(Excel::Worksheet) && sheet.changes.empty?
+
+            _, row_end, _, column_end = sheet.dimensions
+            if row_end > 65_536
+              raise RangeError, "Worksheet #{sheet.name.inspect} exceeds the XLS limit of 65,536 rows"
+            end
+            if column_end > 256
+              raise RangeError, "Worksheet #{sheet.name.inspect} exceeds the XLS limit of 256 columns"
+            end
+          end
+          super
+        end
+
         ##
         # The main writer method. Calls #write_from_scratch.
         def write_workbook workbook, io
