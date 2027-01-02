@@ -83,7 +83,9 @@ module Spreadsheet
     end
 
     def write_url row, col, url, string = url, format = nil
-      row(row)[col] = Link.new url, string
+      row = row(row)
+      row.set_format col, format if format
+      row[col] = Link.new url, string
     end
   end
 end
