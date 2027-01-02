@@ -1,3 +1,9 @@
+### 1.3.13 02.01.2027
+Authors: Sugimoto Yuki, MK
+* Worksheet#write_url (spreadsheet/excel) applies the format it is given (PR #293)
+* Keep rows without values when writing if they have formatting, a default
+  format, a custom height, or are hidden, collapsed or outlined (PR #294)
+
 ### 1.3.12 29.12.2026
 Authors: Vikash Agarwal, Suzukasan, Amal Saidov
 * Read fractions of font sizes and row heights, e.g. 10.5 and 12.75; such
