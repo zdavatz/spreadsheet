@@ -1222,6 +1222,38 @@ module Spreadsheet
       end
     end
 
+    def test_rows_without_values_keep_their_properties
+      book = Spreadsheet::Workbook.new
+      sheet = book.create_worksheet
+      red = Spreadsheet::Format.new(pattern: 1, pattern_fg_color: :red)
+      sheet[0, 0] = "first"
+      sheet.row(1).set_format(0, red)
+      sheet.row(2).default_format = red
+      sheet.row(3).height = 30
+      sheet.row(4).hidden = true
+      sheet.row(5).outline_level = 1
+      sheet.row(6).concat([]) # nothing to keep
+      sheet[7, 0] = "last"
+      (8..80).each { |i| sheet.row(i).height = 20 }
+
+      2.times do
+        data = StringIO.new("".b)
+        book.write data
+        data.rewind
+        book = Spreadsheet.open(data)
+        sheet = book.worksheet(0)
+        assert_equal :red, sheet.row(1).format(0).pattern_fg_color
+        assert_equal :red, sheet.row(2).default_format.pattern_fg_color
+        assert_equal 30, sheet.row(3).height
+        assert_equal true, sheet.row(4).hidden
+        assert_equal 1, sheet.row(5).outline_level
+        assert_nil sheet.row_addresses[6]
+        assert_equal ["last"], sheet.row(7).to_a
+        assert_equal 20, sheet.row(80).height
+        sheet[0, 1] = "changed" # forces the sheet to be written again
+      end
+    end
+
     def test_empty_row_block_stops_at_dbcell
       path = File.join @data, "test_compact_many_rows.xls"
       File.open(path, "rb") do |io|

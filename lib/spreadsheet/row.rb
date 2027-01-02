@@ -75,6 +75,11 @@ module Spreadsheet
       @default_format || @worksheet&.default_format || @workbook.default_format
     end
 
+    # Whether a default Format was set for this Row itself.
+    def explicit_format?
+      !@default_format.nil?
+    end
+
     ##
     # Set the default Format used when writing a Cell if no explicit Format is
     # stored for the cell.

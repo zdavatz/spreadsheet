@@ -117,11 +117,19 @@ module Spreadsheet
           # describing the properties of the rows, and cell records with all the cell
           # contents in this Row Block.
           blocks = []
-          @worksheet.reject { |row| row.empty? }.each_with_index do |row, idx|
+          @worksheet.select { |row| write_row?(row) }.each_with_index do |row, idx|
             blocks << [] if idx % 32 == 0
             blocks.last << row
           end
           blocks
+        end
+
+        # A row without values still has to be written if it carries formatting
+        # or row properties.
+        def write_row? row
+          !row.empty? || row.formats.any? || row.explicit_format? ||
+            row.hidden? || row.collapsed? || row.outline_level > 0 ||
+            (row.height || ROW_HEIGHT) != ROW_HEIGHT
         end
 
         def size
@@ -658,7 +666,7 @@ module Spreadsheet
           write_cell :rk, row, idx, encode_rk(row[idx])
         end
 
-        def write_row row
+        def write_row row, first_used = row.first_used
           # Offset  Size  Contents
           #      0     2  Index of this row
           #      2     2  Index to column of the first cell which
@@ -724,7 +732,7 @@ module Spreadsheet
 
           attrs = [
             row.idx,
-            row.first_used,
+            first_used,
             row.first_unused,
             height,
             opts
@@ -742,7 +750,8 @@ module Spreadsheet
           # ○○ Cell Block(s) Cell records for all used cells
           # ○  DBCELL Stream offsets to the cell records of each row
           block.each do |row|
-            write_row row
+            # rows without cells have no first used column
+            write_row row, row.first_used || 0
           end
           block.each do |row|
             write_cellblocks row
