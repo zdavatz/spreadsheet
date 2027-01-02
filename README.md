@@ -33,6 +33,8 @@ Hannes Wyss. Spreadsheet can read, write and modify Spreadsheet Documents.
 created documents, which results in Floats returned for any number.
 * [Tom](https://github.com/tom-lord): This library *only* supports XLS format;
 it does **not** support XLSX format.
+* An XLS worksheet holds at most 65,536 rows and 256 columns. Writing a larger
+sheet raises `RangeError`; see the [GUIDE](https://github.com/zdavatz/spreadsheet/blob/master/GUIDE.md) for splitting an export across sheets.
 
 ## What's new?
 

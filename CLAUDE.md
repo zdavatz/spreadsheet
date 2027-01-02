@@ -49,13 +49,20 @@ bundle exec ruby test/excel/row.rb -n test_date  # one test (Test::Unit name fil
 - `internals/biff8.rb` / `biff5.rb` — Opcode constants and record definitions.
 - `Excel::Row` overrides `Row#[]` to convert Excel date serial numbers to Ruby `Date`/`DateTime`.
 
+**Reading and modifying opened files** (behaviour that spans reader, `Excel::Worksheet` and writer):
+
+- Rows are read lazily. `read_worksheet` only records each row's address (`row_addresses`); `Excel::Worksheet#row` reads a row on first access. Methods that renumber rows (`insert_row`, `delete_row`, `<<`) first call `load_rows`, which reads everything and clears the addresses.
+- A row block in the file ends with a DBCELL record (`0x00D7`); `read_row` stops there.
+- Saving: an unchanged workbook (`workbook.changes` empty) is copied byte for byte; any change makes the writer rewrite the whole workbook from the in-memory model, so anything the reader skips (e.g. embedded charts) is dropped on save.
+- `Excel::Writer::Workbook#write` checks the XLS limits (65,536 rows, 256 columns) of new and changed sheets and raises `RangeError` before the destination is opened.
+
 **Legacy**: `lib/parseexcel/` provides backward compatibility with the old ParseExcel API.
 
 ## Testing
 
 - Framework: **Test::Unit** (not RSpec)
 - Test files in `test/` mirror the lib structure
-- `test/integration.rb` is the main integration test suite (~1700 lines)
+- `test/integration.rb` is the main integration test suite (~1800 lines)
 - Test data (sample XLS files) in `test/data/`
 - SimpleCov enabled for coverage (requires >= 0.22 for Ruby 3.3+ compatibility)
 
