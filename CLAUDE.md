@@ -55,6 +55,9 @@ bundle exec ruby test/excel/row.rb -n test_date  # one test (Test::Unit name fil
 - A row block in the file ends with a DBCELL record (`0x00D7`); `read_row` stops there.
 - Saving: an unchanged workbook (`workbook.changes` empty) is copied byte for byte; any change makes the writer rewrite the whole workbook from the in-memory model, so anything the reader skips (e.g. embedded charts) is dropped on save.
 - `Excel::Writer::Workbook#write` checks the XLS limits (65,536 rows, 256 columns) of new and changed sheets and raises `RangeError` before the destination is opened.
+- The writer stores empty-string cells (`""`) as blank cells, so they read back as `nil`.
+
+When comparing a sheet before and after a save, compare rows by index (`sheet.row(i)` for `i` in `0...dimensions[1]`), not by position in `each`: `Worksheet#each` starts at `dimensions[0]` (the first used row), so writing to a previously empty row above the data (e.g. `sheet[0, 0] = ...`) shifts every position by one.
 
 **Legacy**: `lib/parseexcel/` provides backward compatibility with the old ParseExcel API.
 
